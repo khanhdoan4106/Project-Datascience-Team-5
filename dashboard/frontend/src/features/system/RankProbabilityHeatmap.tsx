@@ -356,7 +356,8 @@ export function RankProbabilityHeatmap({
                 },
                 label: {
                   show: true,
-                  position: "end",
+                  // y axis is inverted, so "start" is the top edge (clear of the rank labels)
+                  position: "start",
                   formatter: "Top 4",
                   color: palette.emerald,
                   fontFamily: CHART_FONT_SANS,
@@ -374,7 +375,8 @@ export function RankProbabilityHeatmap({
                 },
                 label: {
                   show: true,
-                  position: "end",
+                  // y axis is inverted, so "start" is the top edge (clear of the rank labels)
+                  position: "start",
                   formatter: "Xuống hạng",
                   color: palette.rose,
                   fontFamily: CHART_FONT_SANS,
