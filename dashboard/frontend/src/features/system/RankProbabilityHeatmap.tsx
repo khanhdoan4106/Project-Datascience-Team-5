@@ -172,7 +172,8 @@ export function RankProbabilityHeatmap({
         const prob = probMap.get(`${team}::${rank}`) ?? 0;
         const ratio = maxProb > 0 ? prob / maxProb : 0;
         cells.push({
-          value: [rank, yIdx, prob],
+          // Category axis: x is the 0-based index into RANKS
+          value: [rank - 1, yIdx, prob],
           label: {
             color: getHeatmapLabelColor(ratio, theme),
           },
@@ -195,7 +196,7 @@ export function RankProbabilityHeatmap({
         formatter: (params: unknown) => {
           const p = params as { value?: [number, number, number] };
           if (!p.value) return "";
-          const rank = Math.round(p.value[0] ?? 1);
+          const rank = Math.round(p.value[0] ?? 0) + 1;
           const yIdx = p.value[1] ?? 0;
           const prob = p.value[2] ?? 0;
           const team = teamsOrdered[yIdx] ?? "";
@@ -227,11 +228,10 @@ export function RankProbabilityHeatmap({
         right: 20,
         bottom: 58,
       },
+      // ECharts heatmaps on a cartesian grid require category axes on both x and y
       xAxis: {
-        type: "value",
-        min: 0.5,
-        max: 20.5,
-        interval: 1,
+        type: "category",
+        data: RANKS,
         name: "Thứ hạng cuối mùa (1 → 20)",
         nameLocation: "middle",
         nameGap: 26,
@@ -247,8 +247,6 @@ export function RankProbabilityHeatmap({
           color: palette.textSecondary,
           fontFamily: CHART_FONT_MONO,
           fontSize: 11,
-          formatter: (v: number) =>
-            Number.isInteger(v) && v >= 1 && v <= 20 ? String(v) : "",
         },
         splitArea: { show: false },
       },
@@ -336,7 +334,7 @@ export function RankProbabilityHeatmap({
             symbol: "none",
             data: [
               {
-                xAxis: 4.5,
+                xAxis: 3.5, // boundary between rank 4 and 5
                 lineStyle: {
                   color: palette.emerald,
                   type: "dashed",
@@ -354,7 +352,7 @@ export function RankProbabilityHeatmap({
                 },
               },
               {
-                xAxis: 17.5,
+                xAxis: 16.5, // boundary between rank 17 and 18
                 lineStyle: {
                   color: palette.rose,
                   type: "dashed",
