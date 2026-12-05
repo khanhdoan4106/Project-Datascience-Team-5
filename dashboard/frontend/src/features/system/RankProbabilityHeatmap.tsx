@@ -228,28 +228,33 @@ export function RankProbabilityHeatmap({
         right: 20,
         bottom: 58,
       },
-      // ECharts heatmaps on a cartesian grid require category axes on both x and y
-      xAxis: {
-        type: "category",
-        data: RANKS,
-        name: "Thứ hạng cuối mùa (1 → 20)",
-        nameLocation: "middle",
-        nameGap: 26,
-        axisLine: { show: false },
-        axisTick: { show: false },
-        splitLine: { show: false },
-        nameTextStyle: {
-          color: palette.textMuted,
-          fontSize: 11,
-          fontFamily: CHART_FONT_SANS,
+      // ECharts heatmaps on a cartesian grid require category axes on both x and y.
+      // The hidden numeric axis (0.5–20.5) lines up with the category bands, so the
+      // zone lines can sit exactly on cell boundaries (a category axis snaps 3.5 to a cell centre).
+      xAxis: [
+        {
+          type: "category",
+          data: RANKS,
+          name: "Thứ hạng cuối mùa (1 → 20)",
+          nameLocation: "middle",
+          nameGap: 26,
+          axisLine: { show: false },
+          axisTick: { show: false },
+          splitLine: { show: false },
+          nameTextStyle: {
+            color: palette.textMuted,
+            fontSize: 11,
+            fontFamily: CHART_FONT_SANS,
+          },
+          axisLabel: {
+            color: palette.textSecondary,
+            fontFamily: CHART_FONT_MONO,
+            fontSize: 11,
+          },
+          splitArea: { show: false },
         },
-        axisLabel: {
-          color: palette.textSecondary,
-          fontFamily: CHART_FONT_MONO,
-          fontSize: 11,
-        },
-        splitArea: { show: false },
-      },
+        { type: "value", min: 0.5, max: 20.5, show: false },
+      ],
       yAxis: {
         type: "category",
         data: teamsOrdered,
@@ -329,12 +334,21 @@ export function RankProbabilityHeatmap({
             borderWidth: 1.5,
             borderRadius: 3,
           },
+        },
+        {
+          // Carries only the zone lines, drawn on the hidden numeric x axis
+          name: "Ranh giới nhóm hạng",
+          type: "line",
+          xAxisIndex: 1,
+          data: [],
+          silent: true,
+          tooltip: { show: false },
           markLine: {
             silent: true,
             symbol: "none",
             data: [
               {
-                xAxis: 3.5, // boundary between rank 4 and 5
+                xAxis: 4.5, // boundary between rank 4 and 5
                 lineStyle: {
                   color: palette.emerald,
                   type: "dashed",
@@ -352,7 +366,7 @@ export function RankProbabilityHeatmap({
                 },
               },
               {
-                xAxis: 16.5, // boundary between rank 17 and 18
+                xAxis: 17.5, // boundary between rank 17 and 18
                 lineStyle: {
                   color: palette.rose,
                   type: "dashed",
